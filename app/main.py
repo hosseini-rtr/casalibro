@@ -1,53 +1,49 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi.middleware.cors import CORSMiddleware
 
-app = FastAPI()
-
-
-class Book(BaseModel):
-    name: str
-    publisher: str
-    author: str
-    genre: str
+from app.core.config import settings
+from app.core.database import Base, engine
+from app.auth.router import router as auth_router
+from app.users.router import router as users_router
+from app.books.router import router as books_router
+from app.library.router import router as library_router
 
 
-this_book = [
-    {
-        "name": "Steve Jobs",
-        "publisher": "",
-        "author": "Walter Isaacson",
-        "genre": "biography",
-    },
-    {
-        "name": "Elon Musk",
-        "publisher": "",
-        "author": "Walter Isaacson",
-        "genre": "biography",
-    },
-]
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    version=settings.APP_VERSION,
+    lifespan=lifespan,
+)
+
+# CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.FRONTEND_URL] if settings.FRONTEND_URL else ["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Include routers
+app.include_router(auth_router)
+app.include_router(users_router)
+app.include_router(books_router)
+app.include_router(library_router)
 
 
 @app.get("/")
 async def root():
-    return {"message": "what's up?"}
+    return {"message": "Welcome to CasaLibro API", "version": settings.APP_VERSION}
 
 
-@app.get("/books")
-async def books():
-    return {
-        "success": True,
-        "books": this_book,
-    }
-
-
-@app.post("/book")
-async def book(book: Book):
-    this_book.append(book.model_dump())
-    return {"message": book}
-
-
-@app.get("/search_book/{name}")
-async def search_book(name):
-    # result = filter(lambda x: name in x.name, this_book)
-    result = [item for item in this_book if name.lower() in item["name"].lower()]
-    return {"message": "successful", "books": result}
+@app.get("/health")
+async def health():
+    return {"status": "healthy"}
