@@ -7,8 +7,17 @@ from app.books.db_models import BookDB
 from app.books.schemas import BookCreate, BookUpdate
 
 
+def _normalize_ids(data: dict) -> dict:
+    """Turn UUID strings from the schema into UUID objects for the model."""
+    for key in ("author_id", "publisher_id"):
+        value = data.get(key)
+        if isinstance(value, str):
+            data[key] = uuid.UUID(value) if value else None
+    return data
+
+
 def create_book(db: Session, book: BookCreate) -> BookDB:
-    db_book = BookDB(**book.model_dump())
+    db_book = BookDB(**_normalize_ids(book.model_dump()))
     db.add(db_book)
     db.commit()
     db.refresh(db_book)
@@ -31,7 +40,7 @@ def update_book(db: Session, book_id: uuid.UUID, book: BookUpdate) -> BookDB | N
     db_book = db.get(BookDB, book_id)
     if not db_book:
         return None
-    for key, value in book.model_dump(exclude_unset=True).items():
+    for key, value in _normalize_ids(book.model_dump(exclude_unset=True)).items():
         setattr(db_book, key, value)
     db.commit()
     db.refresh(db_book)

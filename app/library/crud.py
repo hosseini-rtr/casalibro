@@ -8,7 +8,10 @@ from app.library.schemas import UserBookCreate, UserBookUpdate
 
 
 def create_user_book(db: Session, user_book: UserBookCreate) -> UserBookDB:
-    db_user_book = UserBookDB(**user_book.model_dump())
+    data = user_book.model_dump()
+    data["user_id"] = uuid.UUID(data["user_id"])
+    data["book_id"] = uuid.UUID(data["book_id"])
+    db_user_book = UserBookDB(**data)
     db.add(db_user_book)
     db.commit()
     db.refresh(db_user_book)

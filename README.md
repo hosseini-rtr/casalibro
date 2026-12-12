@@ -115,6 +115,38 @@ Once running, visit:
 - **Swagger UI**: http://localhost:8000/docs
 - **ReDoc**: http://localhost:8000/redoc
 
+## Frontend
+
+The frontend lives in `frontend/` as a separate Vite + React + TypeScript app.
+It talks to the API at `http://localhost:8000` and runs on `http://localhost:3000`
+(the backend's default `FRONTEND_URL`, so CORS works out of the box).
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:3000
+```
+
+Configuration is read from `frontend/.env`:
+
+```env
+VITE_API_URL=http://localhost:8000
+```
+
+Run both apps for the full experience:
+
+```bash
+# terminal 1 - API
+make dev
+
+# terminal 2 - frontend
+make frontend-dev
+```
+
+The frontend includes local sign-in/registration, Google sign-in, the book
+catalog (with authors and publishers), your personal library with reading
+status/ratings/notes, and profile management.
+
 ## Authentication Flow
 
 ### Local Authentication
@@ -255,6 +287,13 @@ casalibro/
 │   └── main.py               # FastAPI app entry
 ├── docker-compose.yml        # Docker services
 ├── Dockerfile                # API container
+├── frontend/                 # Separate Vite + React frontend
+│   ├── src/
+│   │   ├── api/              # Typed API client
+│   │   ├── auth/             # Auth context
+│   │   ├── components/       # Layout, modal, guards
+│   │   └── pages/            # Login, register, catalog, library, profile
+│   └── vite.config.ts
 ├── pyproject.toml            # Dependencies
 ├── .env.example              # Environment template
 └── README.md

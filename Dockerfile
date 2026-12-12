@@ -4,9 +4,9 @@ FROM python:3.13-slim
 WORKDIR /app
 
 # Install system dependencies
+# libpq is required at runtime by psycopg (the Postgres driver).
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    libpq-dev \
+    libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies

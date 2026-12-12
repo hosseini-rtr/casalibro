@@ -129,7 +129,10 @@ def delete_user(db: Session, user_id: uuid.UUID) -> bool:
 # ── Author CRUD ──────────────────────────────────────────────────────────────
 
 def create_author(db: Session, author: AuthorCreate) -> AuthorDB:
-    db_author = AuthorDB(**author.model_dump())
+    data = author.model_dump()
+    if isinstance(data.get("user_id"), str):
+        data["user_id"] = uuid.UUID(data["user_id"]) if data["user_id"] else None
+    db_author = AuthorDB(**data)
     db.add(db_author)
     db.commit()
     db.refresh(db_author)
@@ -149,6 +152,8 @@ def update_author(db: Session, author_id: uuid.UUID, author: AuthorUpdate) -> Au
     if not db_author:
         return None
     for key, value in author.model_dump(exclude_unset=True).items():
+        if key == "user_id" and isinstance(value, str):
+            value = uuid.UUID(value) if value else None
         setattr(db_author, key, value)
     db.commit()
     db.refresh(db_author)

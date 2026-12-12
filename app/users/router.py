@@ -38,14 +38,6 @@ def get_current_user_profile(current_user: UserDB = Depends(get_current_active_u
     return current_user
 
 
-@router.get("/{user_id}", response_model=UserResponse)
-def get_user(user_id: uuid.UUID, db: Session = Depends(get_db)):
-    user = crud.get_user(db, user_id)
-    if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
-    return user
-
-
 @router.patch("/me", response_model=UserResponse)
 def update_current_user(user: UserUpdate, db: Session = Depends(get_db), current_user: UserDB = Depends(get_current_active_user)):
     """Update current user's profile."""
@@ -55,26 +47,10 @@ def update_current_user(user: UserUpdate, db: Session = Depends(get_db), current
     return updated
 
 
-@router.patch("/{user_id}", response_model=UserResponse)
-def update_user(user_id: uuid.UUID, user: UserUpdate, db: Session = Depends(get_db)):
-    """Update user by ID (admin only in production)."""
-    updated = crud.update_user(db, user_id, user)
-    if not updated:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
-    return updated
-
-
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
 def delete_current_user(db: Session = Depends(get_db), current_user: UserDB = Depends(get_current_active_user)):
     """Delete current user's account."""
     if not crud.delete_user(db, current_user.id):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
-
-
-@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_user(user_id: uuid.UUID, db: Session = Depends(get_db)):
-    """Delete user by ID (admin only in production)."""
-    if not crud.delete_user(db, user_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
 
@@ -144,3 +120,31 @@ def update_publisher(publisher_id: uuid.UUID, publisher: PublisherUpdate, db: Se
 def delete_publisher(publisher_id: uuid.UUID, db: Session = Depends(get_db)):
     if not crud.delete_publisher(db, publisher_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Publisher not found")
+
+
+# ── User by ID ──────────────────────────────────────────────────────────────
+# Keep these after the collection routes (/authors, /publishers): otherwise
+# "/users/{user_id}" would capture those paths and fail UUID validation.
+
+@router.get("/{user_id}", response_model=UserResponse)
+def get_user(user_id: uuid.UUID, db: Session = Depends(get_db)):
+    user = crud.get_user(db, user_id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    return user
+
+
+@router.patch("/{user_id}", response_model=UserResponse)
+def update_user(user_id: uuid.UUID, user: UserUpdate, db: Session = Depends(get_db)):
+    """Update user by ID (admin only in production)."""
+    updated = crud.update_user(db, user_id, user)
+    if not updated:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    return updated
+
+
+@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_user(user_id: uuid.UUID, db: Session = Depends(get_db)):
+    """Delete user by ID (admin only in production)."""
+    if not crud.delete_user(db, user_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")

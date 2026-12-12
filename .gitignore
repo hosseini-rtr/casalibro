@@ -14,3 +14,13 @@ wheels/
 
 # Environment variables
 .env
+frontend/.env
+
+# Frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Local dev database
+*.db
+.DS_Store
