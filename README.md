@@ -80,6 +80,7 @@ python -m app.auth.generate_keys --print-env --output-dir ./keys
 ```
 
 For development, you can use HS256 with a secret key:
+
 ```env
 JWT_SECRET_KEY=your-super-secret-key-min-32-characters-long
 JWT_ALGORITHM=HS256
@@ -333,21 +334,21 @@ pytest
 
 ### Database Migrations
 
-Tables are auto-created on startup via `Base.metadata.create_all()`. For production, use Alembic:
+Tables are auto-created on startup via `Base.metadata.create_all()`. For production, use Alembic (already configured):
 
 ```bash
-# Install alembic
-uv pip install alembic
-
-# Initialize
-alembic init alembic
-
-# Create migration
+# Create migration (Alembic reads DATABASE_URL from your .env)
 alembic revision --autogenerate -m "Initial migration"
 
 # Apply
 alembic upgrade head
 ```
+
+`alembic/env.py` imports `app.models`, which registers **every** model on
+`Base.metadata`, and `target_metadata = Base.metadata`. Always import
+`app.models` before calling `create_all()` or running autogenerate — importing
+a single `app/<domain>/db_models.py` module is not enough because relationships
+reference classes from other modules by string name.
 
 ### Code Quality
 

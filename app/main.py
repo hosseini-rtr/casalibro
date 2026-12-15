@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.core.database import Base, engine
+from app import models  # noqa: F401  (registers every model on Base.metadata)
 from app.auth.router import router as auth_router
 from app.users.router import router as users_router
 from app.books.router import router as books_router
